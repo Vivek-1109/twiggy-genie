@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
+import { setTimeout as delay } from "node:timers/promises";
 import { normalizeAllergen, type Constraints, type Profile, type Quote } from "../lib/types";
 
 type Intent = {
@@ -29,6 +30,8 @@ if (caseIds?.some((id) => !dataset.some((intent) => intent.id === id))) throw ne
 const timeout = () => AbortSignal.timeout(120_000);
 const inputRate = Number(process.env.EVAL_INPUT_USD_PER_MILLION ?? "0.30");
 const outputRate = Number(process.env.EVAL_OUTPUT_USD_PER_MILLION ?? "2.50");
+const throttleDelay = Number(process.env.EVAL_RATE_LIMIT_DELAY_MS ?? "60000");
+if (!Number.isFinite(throttleDelay) || throttleDelay < 0) throw new Error("EVAL_RATE_LIMIT_DELAY_MS must be nonnegative.");
 if (![inputRate, outputRate].every((rate) => Number.isFinite(rate) && rate >= 0)) throw new Error("Eval token rates must be nonnegative numbers.");
 
 async function evaluate(intent: Intent) {
@@ -168,10 +171,20 @@ async function saveReport() {
   await rename(temporary, reportPath);
   return summary;
 }
+async function evaluateWithThrottleRetry(intent: Intent) {
+  try {
+    return await evaluate(intent);
+  } catch (error) {
+    if (!throttleDelay || !/HTTP 429/.test((error as Error).message)) throw error;
+    console.log(`#${intent.id} provider rate limit · retrying once in ${throttleDelay / 1000}s`);
+    await delay(throttleDelay);
+    return evaluate(intent);
+  }
+}
 for (const intent of selectedCases) {
   if (cases.some(({ id }) => id === intent.id)) continue;
   try {
-    const result = await evaluate(intent);
+    const result = await evaluateWithThrottleRetry(intent);
     cases.push(result);
     console.log(`#${intent.id} ${result.success ? "PASS" : "FAIL"} · ${result.calls} calls · ${result.latencyMs} ms`);
     await saveReport();

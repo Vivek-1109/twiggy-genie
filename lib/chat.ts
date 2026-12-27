@@ -4,6 +4,7 @@ import { stepCountIs, streamText, tool } from "ai";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { z } from "zod";
+import { appOrigin } from "./origin";
 import { tools, type ToolName } from "./tools";
 import { constraintsSchema, normalizeAllergen, type Constraints, type Profile } from "./types";
 
@@ -42,7 +43,7 @@ function explicitConstraints(messages: ChatRequest["messages"]): Constraints {
 export async function runChat(request: ChatRequest, profile: Profile, bearer: string, emit: Emit, signal?: AbortSignal) {
   const last = request.messages.at(-1)!;
   const client = new Client({ name: "twiggy-web-genie", version: "0.1.0" });
-  const url = new URL(process.env.TWIGGY_MCP_URL || "/mcp", process.env.BETTER_AUTH_URL || "http://localhost:3000");
+  const url = new URL(process.env.TWIGGY_MCP_URL || "/mcp", appOrigin());
   const transport = new StreamableHTTPClientTransport(url, { requestInit: { headers: { Authorization: `Bearer ${bearer}` } } });
   await client.connect(transport);
   let calls = 0;

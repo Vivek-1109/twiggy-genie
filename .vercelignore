@@ -1,0 +1,8 @@
+.env*
+.git
+.next
+.twiggy
+.vercel
+node_modules
+eval-results*.json
+*.tsbuildinfo

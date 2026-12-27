@@ -3,13 +3,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { and, eq, gt } from "drizzle-orm";
 import { db, ready } from "./db";
+import { appOrigin } from "./origin";
 import { account, carts, profiles, session, tokens, user, verification } from "./schema";
 import { cities, evalProfileSchema, normalizeAllergen, type Profile } from "./types";
 
 let auth: ReturnType<typeof createAuth>;
 function createAuth() {
   return betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    baseURL: appOrigin(),
     secret: process.env.BETTER_AUTH_SECRET ||
       (process.env.NODE_ENV === "production" ? undefined : "twiggy-local-dev-secret-change-before-deploying"),
     database: drizzleAdapter(db, { provider: "pg", schema: { user, session, account, verification } }),
