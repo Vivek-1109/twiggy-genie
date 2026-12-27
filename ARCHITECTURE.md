@@ -29,3 +29,19 @@ An order preview identifies the exact cart revision, quoted items, total and ETA
 Genie’s placement call is outside the model’s tool set. The web route handles an explicit approval reply or checkout button against the preview presented by the app. External clients are responsible for collecting user consent before supplying the confirmation ID. The MCP server validates the preview and any required high-value challenge for every client.
 
 The simulator derives status from the stored placement time, so restarting the app does not interrupt order progression. Cancelled orders store the cancellation timestamp and stop advancing.
+
+## Data model
+
+| Records | Relationships and purpose |
+| --- | --- |
+| Users, sessions and profiles | A user owns their authentication sessions and one delivery profile. The profile stores address, diet, allergens and budget. |
+| Restaurants and dishes | A restaurant has many dishes. Source IDs, city, coordinates and catalog attributes are preserved for evaluation. |
+| Carts, previews and orders | A user's current cart stores dish IDs, quantities and constraints. A preview binds a quote and expiry to a cart revision. Orders store the placed quote and lifecycle timestamps. |
+| MCP tokens | A token record links an expiring bearer credential to one user. The database stores its digest. |
+
+## Trade-offs
+
+- One restaurant per cart gives the user one delivery ETA and one checkout approval. A multi-restaurant meal would need separate delivery estimates and order records.
+- Distance and prep time make ETA estimates reproducible with the seed data. Live routing, kitchen load and courier availability would improve accuracy.
+- Dietary checks depend on the supplied catalog fields. Confirming substitutions, preparation methods or cross-contact would require restaurant-provided kitchen data.
+- The timestamp-based simulator survives restarts and keeps deployment simple. A real fulfilment integration would supply status events and support push updates.

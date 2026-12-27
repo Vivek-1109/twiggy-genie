@@ -54,6 +54,27 @@ In [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), choose
 
 `add_to_cart` sets a line’s quantity. Quantity zero removes a line. The `items` array allows atomic swaps or edits. An explicit `replace_cart` switches the entire cart to another restaurant.
 
+## Evaluator access and feature status
+
+For a fresh web test login, open the live app and select **Create your account**. Use an email and password of your choice, then save a delivery profile. Signup works without an email verification step. For isolated MCP test access, mint a bearer token using `POST /api/eval/token` as shown above.
+
+| Feature | Status |
+| --- | --- |
+| Account, profile, seeded catalog and private cart | Live |
+| Eight authenticated MCP tools and the evaluator token endpoint | Live and smoke-tested |
+| Friendly chat, alternatives, streaming tool trace and “Why it fits” | Live |
+| Preview, approval, high-value reconfirmation, tracking and cancellation | Live with simulated orders |
+| Live tracking push, preference memory and bonus features | Future work |
+
+## AI usage log
+
+| Stage | AI use |
+| --- | --- |
+| Planning | Codex helped compare product directions and turn the user's planner idea into an implementation plan. |
+| Development | Codex authored and revised the web app, commerce API, MCP tools, guardrails, tests and documentation. |
+| Release | Codex assisted with GitHub and Vercel publishing, database setup, smoke tests and eval analysis. |
+| App runtime | Gemini 3.5 Flash-Lite interprets free-form requests and proposes tool calls. Application code validates cart changes and checkout. |
+
 ## Verification and evals
 
 ```powershell
