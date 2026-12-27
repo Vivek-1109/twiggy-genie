@@ -12,6 +12,18 @@ const runtime = globalThis as typeof globalThis & { twiggyDb?: Database; twiggyR
 
 export let db: Database;
 
+function hostedPool(connectionString: string) {
+  const options = { max: 5, connectionTimeoutMillis: 8000 };
+  const encodedCa = process.env.DATABASE_CA_PEM_BASE64;
+  if (!encodedCa) return new Pool({ ...options, connectionString });
+  const url = new URL(connectionString);
+  for (const parameter of ["ssl", "sslmode", "sslrootcert", "sslcert", "sslkey"]) url.searchParams.delete(parameter);
+  return new Pool({
+    ...options, connectionString: url.toString(),
+    ssl: { ca: Buffer.from(encodedCa, "base64").toString("utf8"), rejectUnauthorized: true },
+  });
+}
+
 async function initialize() {
   const ddl = await readFile(join(process.cwd(), "lib/migration.sql"), "utf8");
   await db.transaction(async (tx) => {
@@ -40,7 +52,7 @@ export function ready() {
     throw new Error("A persistent DATABASE_URL is required on Vercel.");
   }
   db = runtime.twiggyDb ??= process.env.DATABASE_URL
-    ? pgDrizzle(new Pool({ connectionString: process.env.DATABASE_URL, max: 5, connectionTimeoutMillis: 8000 }), { schema })
+    ? pgDrizzle(hostedPool(process.env.DATABASE_URL), { schema })
     : liteDrizzle(new PGlite(process.env.TWIGGY_DB_PATH || ".twiggy/data"), { schema }) as unknown as Database;
   return runtime.twiggyReady ??= initialize().catch((error) => {
     runtime.twiggyReady = undefined;

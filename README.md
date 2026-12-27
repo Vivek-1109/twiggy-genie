@@ -81,6 +81,8 @@ The included Dockerfile runs the app on port 3000. Set `DATABASE_URL`, `BETTER_A
 
 For Vercel use the Next.js preset, Node.js 24, and a dedicated PostgreSQL database. Its runtime requires `DATABASE_URL` for persistence across invocations. Give the app its database owner connection and keep the database URL and model key in server-side environment variables. The application schema enables row-level security so hosted data API roles cannot read the tables through implicit grants.
 
+For a managed Postgres private CA, set `DATABASE_CA_PEM_BASE64` to the provider's PEM certificate encoded as base64. Database connections verify both the certificate and the host. The Supabase deployment uses its [published database root certificate](https://supabase.com/docs/guides/platform/ssl-enforcement).
+
 Verify the evaluator-facing deployment with `npm run smoke` and `EVAL_BASE_URL` set to its public URL. The smoke run checks `/api/health`, obtains fresh bearer tokens, discovers the tools, and places and cancels a simulated order.
 
 On a public deployment, configure a separate `EVAL_CHAT_SECRET` to restrict automated bearer-authenticated model usage. Set the same variable when running the chat eval. The public evaluator token endpoint and its MCP bearer tokens continue to work independently.
