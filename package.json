@@ -1,0 +1,38 @@
+{
+  "name": "twiggy-genie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "check": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "eval": "tsx scripts/eval.ts",
+    "smoke": "tsx scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^3",
+    "@electric-sql/pglite": "^0.4",
+    "@modelcontextprotocol/sdk": "^1",
+    "@openrouter/ai-sdk-provider": "^2.10.0",
+    "ai": "^6",
+    "better-auth": "^1.6",
+    "drizzle-orm": "^0.45",
+    "next": "^16",
+    "pg": "^8",
+    "react": "^19",
+    "react-dom": "^19",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/pg": "^8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4",
+    "typescript": "^5.9"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.vercel/
+.twiggy/
+.env*
+!.env.example
+*.tsbuildinfo
+eval-results.json
+eval-results-targeted.json
+eval-results*.tmp
+next-env.d.ts

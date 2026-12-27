@@ -1,0 +1,90 @@
+# Twiggy Genie
+
+Twiggy Genie is a friendly food planner backed by a simulated commerce API. Genie can recommend a dish, show faster or cheaper alternatives, and explain the current cart’s fit before checkout. The web agent and external assistants use the same bearer-authenticated MCP tools.
+
+## Run locally
+
+Use Node.js 24 or newer. On Windows, use `npm.cmd` if PowerShell blocks the npm script shim.
+
+```powershell
+npm install
+Copy-Item .env.example .env.local
+npm run seed
+npm run dev
+```
+
+Set `GOOGLE_GENERATIVE_AI_API_KEY` or `OPENROUTER_API_KEY` in `.env.local` to enable natural-language chat. Genie defaults to Gemini 3.5 Flash-Lite and accepts a model override with `GENIE_MODEL`. Node loads the seed configuration from `.env.local`; Next loads the same file for the app.
+
+Open [Twiggy Genie](http://localhost:3000), sign up, and add a delivery profile. The local default is an embedded PostgreSQL database stored in `.twiggy/data`. Set `DATABASE_URL` to use PostgreSQL on a separate server. The seed retains all original IDs and loads 120 restaurants and 3,000 dishes. It can be rerun without duplicating records.
+
+Try “Order something spicy and vegetarian under ₹300, delivered within 30 minutes, no peanuts.” Review the alternatives and cart, then try “make it two.” If the quantity no longer fits, Genie can suggest a cheaper choice or ask about the budget. No order is created until the checkout preview is approved.
+
+## MCP setup
+
+Connect through **Streamable HTTP** at `http://localhost:3000/mcp`. Supply the per-user token in the `Authorization: Bearer <token>` header. In the web app, **Profile → Get MCP token** creates a token for the signed-in account.
+
+The evaluator can create a fresh user with this contract.
+
+```powershell
+$profile = @{
+  diet = 'veg'
+  allergens = @('peanut')
+  city = 'Bengaluru'
+  budget = 500
+} | ConvertTo-Json
+$evalUser = Invoke-RestMethod -Method Post -Uri 'http://localhost:3000/api/eval/token' -ContentType 'application/json' -Body $profile
+```
+
+The endpoint returns `{ "token": "..." }`. Diet values are `veg`, `jain`, `eggetarian`, and `nonveg`. The endpoint is available in development. Set `ENABLE_EVAL_TOKEN=true` on the hosted evaluation instance to make it available there.
+
+In [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), choose **Streamable HTTP**, enter the URL, and configure the bearer header using that token. List the tools and try this flow.
+
+1. Call `search_restaurants` with `max_total: 300` and `max_eta_minutes: 30`, or call `get_menu` with `restaurant_id: "R001"`.
+2. Call `add_to_cart` with a matching `dish_id` and `quantity: 1`. Use `view_cart` to inspect it.
+3. Call `preview_order`, show the item list and total, and ask the user to approve. Call `place_order` with the returned `confirmation_id` after approval.
+4. Above ₹2,000, the first `place_order` call returns a second-confirmation challenge. Ask the user again, then call with that ID and `confirm_high_total: true`.
+5. Use `track_order` and `cancel_order` with the order ID. A simulated order can be cancelled before it goes out for delivery.
+
+`add_to_cart` sets a line’s quantity. Quantity zero removes a line. The `items` array allows atomic swaps or edits. An explicit `replace_cart` switches the entire cart to another restaurant.
+
+## Verification and evals
+
+```powershell
+npm run check
+npm test
+npm run build
+npm run eval
+```
+
+Run the eval against a running Twiggy instance. Set `EVAL_BASE_URL` for a different URL. The runner processes the 40 supplied cases, creates a new user per case, and sends follow-up approval turns as needed. It writes per-case traces and aggregate task success, constraint violations, tool calls, latency, and estimated spend to `eval-results.json`. Estimates use token totals and configurable USD-per-million rates in `EVAL_INPUT_USD_PER_MILLION` and `EVAL_OUTPUT_USD_PER_MILLION`. Provider failures are recorded separately from task failures.
+
+The local production build and five automated integration tests passed. MCP Inspector discovered all eight tools over HTTP with a test bearer token. A browser walkthrough verified recommendations, the “Why it fits” cart, a ₹114 → ₹228 quantity change, and simulated placement after approval.
+
+| Live baseline metric | Observed result |
+| --- | ---: |
+| Supplied cases completed | 13 / 40 |
+| Passed among completed | 7 / 13 |
+| Detected constraint violations | 0 |
+| Mean MCP tool calls per completed case | 2.92 |
+| Mean end-to-end latency | 26.64 seconds |
+| Estimated spend | US$0 |
+
+The baseline used `nvidia/nemotron-3.5-lightning:free`. OpenRouter returned HTTP 429 at case 14 after the account reached its free daily limit. The 25-case requirement remains unverified. The baseline runner treated an offered choice as a failure when it had no follow-up to select it. Cases 2 and 8 exposed that gap. The updated runner selects an offered option as a customer would, then checks the preview and approval. Case 5 also asks for a dish absent from Pune’s seed catalog. Its follow-up now explicitly accepts a vegetarian substitute before testing the high-value approval rule. These changes have not been measured in a second live run.
+
+The updated runner passed the targeted clarification check for case 11. To retest a subset without overwriting the full report, set `EVAL_CASE_IDS` to comma-separated IDs. The three starter prompts, option selection, quantity edits such as “make it two,” and checkout can also be exercised without external inference.
+
+The runner checkpoints each completed case. If the provider interrupts a run, keep the same build, model, URL, rates and case selection, then rerun with `EVAL_RESUME=true`. Use `EVAL_RUN_LABEL` to identify the model and build, and `EVAL_REPORT_FILE` to preserve independent runs.
+
+## Deploy
+
+The included Dockerfile runs the app on port 3000. Set `DATABASE_URL`, `BETTER_AUTH_URL` to the public HTTPS origin, a strong `BETTER_AUTH_SECRET`, and one server-side model key. If internal requests need a different address, configure `TWIGGY_MCP_URL` to the trusted MCP URL. The runtime initializes the schema and seeds the catalog when it first receives a database request.
+
+For Vercel use the Next.js preset, Node.js 24, and a dedicated PostgreSQL database. Its runtime requires `DATABASE_URL` for persistence across invocations. Give the app its database owner connection and keep the database URL and model key in server-side environment variables. The application schema enables row-level security so hosted data API roles cannot read the tables through implicit grants.
+
+Verify the evaluator-facing deployment with `npm run smoke` and `EVAL_BASE_URL` set to its public URL. The smoke run checks `/api/health`, obtains fresh bearer tokens, discovers the tools, and places and cancels a simulated order.
+
+On a public deployment, configure a separate `EVAL_CHAT_SECRET` to restrict automated bearer-authenticated model usage. Set the same variable when running the chat eval. The public evaluator token endpoint and its MCP bearer tokens continue to work independently.
+
+The evaluation endpoint is for the simulated deployment. All orders use simulated payment and delivery. Delivery estimates use straight-line distance with a travel multiplier and the supplied food prep times. If the profile omits coordinates, the web form uses the city centre. Allergen checks use the provided menu data, which has no kitchen cross-contact field.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the tool boundary and checkout design.
