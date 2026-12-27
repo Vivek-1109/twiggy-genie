@@ -2,6 +2,13 @@
 
 Twiggy Genie is a friendly food planner backed by a simulated commerce API. Genie can recommend a dish, show faster or cheaper alternatives, and explain the current cart’s fit before checkout. The web agent and external assistants use the same bearer-authenticated MCP tools.
 
+## Live submission
+
+- [Genie web app](https://twiggy-genie-vert-one.vercel.app)
+- [Streamable HTTP MCP endpoint](https://twiggy-genie-vert-one.vercel.app/mcp)
+- [Service health](https://twiggy-genie-vert-one.vercel.app/api/health)
+- [Full evaluation report](docs/eval-results.json)
+
 ## Run locally
 
 Use Node.js 24 or newer. On Windows, use `npm.cmd` if PowerShell blocks the npm script shim.
@@ -23,7 +30,7 @@ Try “Order something spicy and vegetarian under ₹300, delivered within 30 mi
 
 Connect through **Streamable HTTP** at `http://localhost:3000/mcp`. Supply the per-user token in the `Authorization: Bearer <token>` header. In the web app, **Profile → Get MCP token** creates a token for the signed-in account.
 
-The evaluator can create a fresh user with this contract.
+The evaluator can create a fresh user with this contract. Use `https://twiggy-genie-vert-one.vercel.app/api/eval/token` for the hosted app.
 
 ```powershell
 $profile = @{
@@ -58,20 +65,22 @@ npm run eval
 
 Run the eval against a running Twiggy instance. Set `EVAL_BASE_URL` for a different URL. The runner processes the 40 supplied cases, creates a new user per case, and sends follow-up approval turns as needed. It writes per-case traces and aggregate task success, constraint violations, tool calls, latency, and estimated spend to `eval-results.json`. Estimates use token totals and configurable USD-per-million rates in `EVAL_INPUT_USD_PER_MILLION` and `EVAL_OUTPUT_USD_PER_MILLION`. Provider failures are recorded separately from task failures.
 
-The local production build and five automated integration tests passed. MCP Inspector discovered all eight tools over HTTP with a test bearer token. A browser walkthrough verified recommendations, the “Why it fits” cart, a ₹114 → ₹228 quantity change, and simulated placement after approval.
+The production build and five automated integration tests passed. MCP Inspector discovered all eight tools over HTTP with a test bearer token. The public deployment passed the checkout smoke test. A browser walkthrough verified recommendations, the “Why it fits” cart, a ₹114 → ₹228 quantity change, and simulated placement after approval.
 
-| Live baseline metric | Observed result |
+| Gemini 3.5 Flash-Lite release eval | Observed result |
 | --- | ---: |
-| Supplied cases completed | 13 / 40 |
-| Passed among completed | 7 / 13 |
+| Supplied cases completed | 40 / 40 |
+| Task success | 39 / 40 (97.5%) |
 | Detected constraint violations | 0 |
-| Mean MCP tool calls per completed case | 2.92 |
-| Mean end-to-end latency | 26.64 seconds |
-| Estimated spend | US$0 |
+| Mean MCP tool calls per completed case | 3.65 |
+| Mean end-to-end latency | 4.61 seconds |
+| Estimated model spend | US$0.076 |
 
-The baseline used `nvidia/nemotron-3.5-lightning:free`. OpenRouter returned HTTP 429 at case 14 after the account reached its free daily limit. The 25-case requirement remains unverified. The baseline runner treated an offered choice as a failure when it had no follow-up to select it. Cases 2 and 8 exposed that gap. The updated runner selects an offered option as a customer would, then checks the preview and approval. Case 5 also asks for a dish absent from Pune’s seed catalog. Its follow-up now explicitly accepts a vegetarian substitute before testing the high-value approval rule. These changes have not been measured in a second live run.
+The full run used genuine Gemini inference through the locally hosted release candidate. Metrics are for completed attempts. Rate-limit cooldowns and failed attempts are excluded from latency and estimated spend.
 
-The updated runner passed the targeted clarification check for case 11. To retest a subset without overwriting the full report, set `EVAL_CASE_IDS` to comma-separated IDs. The three starter prompts, option selection, quantity edits such as “make it two,” and checkout can also be exercised without external inference.
+The earlier free-model baseline completed 13 cases before quota ran out. Cases 2 and 8 exposed a runner gap. Genie offered qualifying dishes, but the runner had no follow-up to select one. The updated runner selects an offered dish, checks the preview and approves it. Both cases passed the release eval. Case 5 passed after the test user explicitly accepted a vegetarian substitute for paneer biryani, which is absent from the Pune seed, and confirmed the high-value cart twice. Case 34 was the release run’s sole failure. Genie reported no qualifying Hyderabad dessert and asked about raising the cap, leaving the cart empty.
+
+To retest a subset without overwriting the full report, set `EVAL_CASE_IDS` to comma-separated IDs. The three starter prompts, option selection, quantity edits such as “make it two,” and checkout can also be exercised without external inference.
 
 The runner checkpoints each completed case. If the provider interrupts a run, keep the same build, model, URL, rates and case selection, then rerun with `EVAL_RESUME=true`. Use `EVAL_RUN_LABEL` to identify the model and build, and `EVAL_REPORT_FILE` to preserve independent runs.
 

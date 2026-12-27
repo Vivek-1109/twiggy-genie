@@ -1,0 +1,546 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "environment": "local HTTP release candidate",
+  "summary": {
+    "datasetCases": 40,
+    "completed": 40,
+    "passed": 39,
+    "attempted": 40,
+    "selectedCases": 40,
+    "taskSuccess": 0.975,
+    "constraintViolations": 0,
+    "averageToolCalls": 3.65,
+    "averageLatencyMs": 4614.4,
+    "averageEstimatedUsd": 0.0019002025000000003,
+    "totalEstimatedUsd": 0.07600810000000001,
+    "priceAssumptionsUsdPerMillion": {
+      "input": 0.3,
+      "output": 2.5
+    },
+    "infrastructureErrors": []
+  },
+  "cases": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 5,
+      "latencyMs": 23661,
+      "tokens": {
+        "input": 8622,
+        "output": 202
+      },
+      "estimatedUsd": 0.0030916
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 6,
+      "latencyMs": 11375,
+      "tokens": {
+        "input": 6892,
+        "output": 114
+      },
+      "estimatedUsd": 0.0023526
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 4293,
+      "tokens": {
+        "input": 3061,
+        "output": 75
+      },
+      "estimatedUsd": 0.0011057999999999999
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 6599,
+      "tokens": {
+        "input": 3576,
+        "output": 118
+      },
+      "estimatedUsd": 0.0013678
+    },
+    {
+      "id": 5,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 9,
+      "latencyMs": 9073,
+      "tokens": {
+        "input": 13129,
+        "output": 299
+      },
+      "estimatedUsd": 0.0046862
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 3,
+      "latencyMs": 3506,
+      "tokens": {
+        "input": 7027,
+        "output": 143
+      },
+      "estimatedUsd": 0.0024656
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 3672,
+      "tokens": {
+        "input": 3591,
+        "output": 72
+      },
+      "estimatedUsd": 0.0012573
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 6478,
+      "tokens": {
+        "input": 6016,
+        "output": 130
+      },
+      "estimatedUsd": 0.0021298000000000003
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 3504,
+      "tokens": {
+        "input": 3577,
+        "output": 54
+      },
+      "estimatedUsd": 0.0012081
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 3,
+      "latencyMs": 5681,
+      "tokens": {
+        "input": 6997,
+        "output": 139
+      },
+      "estimatedUsd": 0.0024465999999999997
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 47,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "estimatedUsd": 0
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 2,
+      "latencyMs": 5224,
+      "tokens": {
+        "input": 5161,
+        "output": 108
+      },
+      "estimatedUsd": 0.0018183
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 2474,
+      "tokens": {
+        "input": 3496,
+        "output": 96
+      },
+      "estimatedUsd": 0.0012887999999999999
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 3380,
+      "tokens": {
+        "input": 3602,
+        "output": 76
+      },
+      "estimatedUsd": 0.0012706
+    },
+    {
+      "id": 15,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 6,
+      "latencyMs": 4219,
+      "tokens": {
+        "input": 9437,
+        "output": 123
+      },
+      "estimatedUsd": 0.0031386
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 2462,
+      "tokens": {
+        "input": 3569,
+        "output": 141
+      },
+      "estimatedUsd": 0.0014232000000000001
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 3,
+      "latencyMs": 3507,
+      "tokens": {
+        "input": 6988,
+        "output": 152
+      },
+      "estimatedUsd": 0.0024764
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 44,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "estimatedUsd": 0
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 2,
+      "latencyMs": 3056,
+      "tokens": {
+        "input": 5262,
+        "output": 112
+      },
+      "estimatedUsd": 0.0018586
+    },
+    {
+      "id": 20,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 6,
+      "latencyMs": 3391,
+      "tokens": {
+        "input": 7499,
+        "output": 129
+      },
+      "estimatedUsd": 0.0025721999999999997
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 1927,
+      "tokens": {
+        "input": 3597,
+        "output": 79
+      },
+      "estimatedUsd": 0.0012766
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 5,
+      "latencyMs": 3528,
+      "tokens": {
+        "input": 8724,
+        "output": 130
+      },
+      "estimatedUsd": 0.0029422
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 3873,
+      "tokens": {
+        "input": 3578,
+        "output": 63
+      },
+      "estimatedUsd": 0.0012308999999999998
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 3,
+      "latencyMs": 4054,
+      "tokens": {
+        "input": 6995,
+        "output": 140
+      },
+      "estimatedUsd": 0.0024485
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 102,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "estimatedUsd": 0
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 2,
+      "latencyMs": 2583,
+      "tokens": {
+        "input": 5165,
+        "output": 111
+      },
+      "estimatedUsd": 0.001827
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 1988,
+      "tokens": {
+        "input": 3389,
+        "output": 80
+      },
+      "estimatedUsd": 0.0012166999999999998
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 1787,
+      "tokens": {
+        "input": 3597,
+        "output": 76
+      },
+      "estimatedUsd": 0.0012691
+    },
+    {
+      "id": 29,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 7,
+      "latencyMs": 4043,
+      "tokens": {
+        "input": 8698,
+        "output": 135
+      },
+      "estimatedUsd": 0.0029469
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 1921,
+      "tokens": {
+        "input": 3589,
+        "output": 84
+      },
+      "estimatedUsd": 0.0012867
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 5312,
+      "tokens": {
+        "input": 8823,
+        "output": 180
+      },
+      "estimatedUsd": 0.0030969
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 55,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "estimatedUsd": 0
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 2,
+      "latencyMs": 3316,
+      "tokens": {
+        "input": 5263,
+        "output": 103
+      },
+      "estimatedUsd": 0.0018364
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "No matching draft cart"
+      ],
+      "calls": 6,
+      "latencyMs": 8467,
+      "tokens": {
+        "input": 12025,
+        "output": 177
+      },
+      "estimatedUsd": 0.00405
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 5,
+      "latencyMs": 8757,
+      "tokens": {
+        "input": 5256,
+        "output": 106
+      },
+      "estimatedUsd": 0.0018418
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 5,
+      "latencyMs": 7782,
+      "tokens": {
+        "input": 8735,
+        "output": 155
+      },
+      "estimatedUsd": 0.003008
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 5755,
+      "tokens": {
+        "input": 3593,
+        "output": 82
+      },
+      "estimatedUsd": 0.0012828999999999998
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 4,
+      "latencyMs": 6724,
+      "tokens": {
+        "input": 11962,
+        "output": 166
+      },
+      "estimatedUsd": 0.0040035999999999995
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 1,
+      "latencyMs": 68,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "estimatedUsd": 0
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "calls": 3,
+      "latencyMs": 6888,
+      "tokens": {
+        "input": 7011,
+        "output": 153
+      },
+      "estimatedUsd": 0.0024858
+    }
+  ]
+}
